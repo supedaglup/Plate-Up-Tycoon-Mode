@@ -2,7 +2,7 @@
 
 Tycoon Mode is a complete overhaul mod that introduces an entirely new game mode selectable from the Main Menu screen. It transforms PlateUp!'s traditional, rogue-like gameplay loop into a longform restaurant management simulator, where you must earn your stars by increasing your restaurant's Reputation, through a variety of means.
 
-Tycoon Mode is separate from regular PlateUp!. Your normal runs and saves are never touched.
+Tycoon Mode uses a separate save file from regular PlateUp! so your base game saves are never touched.
 
 ## Installation
 
@@ -24,11 +24,6 @@ Tycoon Mode is separate from regular PlateUp!. Your normal runs and saves are ne
 
 **Multiplayer:** every player needs the mod, on the same version.
 
-## Getting started
-
-1. On the title screen choose **Play Tycoon**, then pick a company slot.
-2. Meet the HQ's cats: each one explains their shop the first time you visit.
-3. Walk onto the loading bay to open your starter restaurant.
 
 ## What's different
 
