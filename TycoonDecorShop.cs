@@ -41,6 +41,10 @@ namespace PlateUpTycoon
             ("FloorTilesBlackandWhite", "Black and White Tile Floor", 3),
             ("FloorMarble", "Marble Floor", 4),
             ("FloorMarbleDark", "Dark Marble Floor", 4),
+            ("FloorLargeStoneTile", "Large Stone Tile Floor", 2),
+            ("FloorHerringbone", "Herringbone Wood Floor", 3),
+            ("FloorHerringboneTile", "Herringbone Tile Floor", 3),
+            ("FloorPoshCarpet", "Posh Carpet", 4),
 
             ("WallpaperBasicBeige", "Plain Beige Wallpaper", 1),
             ("WallpaperBasicBlue", "Plain Blue Wallpaper", 1),
@@ -65,6 +69,11 @@ namespace PlateUpTycoon
             ("WallpaperCNY1", "Lunar New Year Wallpaper", 4),
             ("WallpaperCNY2", "Lunar Lantern Wallpaper", 4),
             ("WallpaperCNY3", "Lunar Dragon Wallpaper", 4),
+            ("WallpaperKitchenTileBlue", "Blue Kitchen Tile Wall", 2),
+            ("WallpaperKitchenTileGreen", "Green Kitchen Tile Wall", 2),
+            ("WallpaperWoodPanelling", "Wood Panelling", 3),
+            ("WallpaperDamask", "Damask Wallpaper", 4),
+            ("WallpaperDamaskBlue", "Blue Damask Wallpaper", 4),
         };
 
         private static List<Offer> _offers;
@@ -90,10 +99,19 @@ namespace PlateUpTycoon
             _offers = new List<Offer>();
             _byID = new Dictionary<int, Offer>();
             var missing = new List<string>();
+            var byAssetName = new Dictionary<string, Decor>(System.StringComparer.OrdinalIgnoreCase);
+            foreach (Decor d in GameData.Main.Get<Decor>())
+            {
+                string key = d != null ? TycoonMenuLayout.AssetKey(d.name) : "";
+                if (key.Length > 0 && !byAssetName.ContainsKey(key)) byAssetName[key] = d;
+            }
             foreach ((string reference, string name, int tier) in Table)
             {
                 System.Reflection.PropertyInfo p = typeof(DecorReferences).GetProperty(reference);
-                if (p == null || !GameData.Main.TryGet<Decor>((int)p.GetValue(null), out Decor decor, false) || decor.ApplicatorAppliance == null)
+                Decor decor = null;
+                if (p != null) GameData.Main.TryGet<Decor>((int)p.GetValue(null), out decor, false);
+                else byAssetName.TryGetValue(reference, out decor);
+                if (decor == null || decor.ApplicatorAppliance == null || _byID.ContainsKey(decor.ID))
                 {
                     missing.Add(reference);
                     continue;

@@ -13,11 +13,19 @@ namespace PlateUpTycoon.Patches
         private static readonly List<(RestaurantSetting setting, Unlock card)> _held = new List<(RestaurantSetting, Unlock)>();
         private static readonly HashSet<int> _logged = new HashSet<int>();
 
+        private static readonly HashSet<RestaurantStatus> BLOCKED_STATUSES = new HashSet<RestaurantStatus>
+        {
+            RestaurantStatus.CustomersAsOneGroup, RestaurantStatus.CustomersOrderEveryDish, RestaurantStatus.ItemsMustBeServedNearCustomer,
+        };
+
         private static bool Blocked(Unlock card)
         {
             string name = card.Name ?? "";
             foreach (string b in BLOCKED)
                 if (name.IndexOf(b, System.StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            if (card is UnlockCard unlockCard && unlockCard.Effects != null)
+                foreach (UnlockEffect effect in unlockCard.Effects)
+                    if (effect is StatusEffect status && BLOCKED_STATUSES.Contains(status.Status)) return true;
             return false;
         }
 

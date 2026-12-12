@@ -2,7 +2,11 @@
 #
 # How to read / edit this file:
 #   + Name [IconAppliance] {FallbackCategory}   a folder (a tile that opens a page). Indent = nesting (2 spaces).
-#   ApplianceName                                 an appliance tile (KitchenLib ApplianceReferences name).
+#   ApplianceName                                 an appliance tile (KitchenLib ApplianceReferences name, or the
+#                                                 appliance's own name in the game data without spaces and
+#                                                 punctuation: "Source - Beef" = SourceBeef).
+#   Name?                                         a ? after an appliance, icon or recipe name: it comes from a newer
+#                                                 game version and is skipped quietly where the game lacks it.
 #   # ...                                         a comment.
 #
 # - [IconAppliance] is optional: the folder's tile shows that appliance's picture (else its first appliance).
@@ -105,9 +109,12 @@
     SourceFish
     SourceFish2
     SourcePotato
-  + Turkey [SourceTurkey] <Turkey>
+  + Turkey [SourceTurkey] <Turkey, Beef Wellington?, Extra Gravy?, Horseradish Sauce?>
     SourceTurkey
     SourceCranberry
+    SourceBeef?
+    SourceGravyBoats?
+    SourceHorseradish?
   + Pizza [SourceCheese] <Pizza>
     SourceFlour
     SourceTomato
@@ -143,7 +150,7 @@
       SourceLime
     SourceBellPeppers
     SourceFryingPan
-  + Desserts [SourceIceCream] <Cheese Board, Affogato, Dessert Waffles>
+  + Desserts [SourceIceCream] <Cheese Board, Affogato, Dessert Waffles, Sticky Toffee Pudding?, Strawberry Trifle?, Poached Pear?>
     + Ice Cream [SourceIceCream] <Ice Cream, Ice Cream - Bananas, Ice Cream - Nuts, Ice Cream - Strawberry>
       SourceIceCream
     + Sundaes [SourceSundaeGlasses] <Sundaes>
@@ -169,17 +176,21 @@
     SourceCherry
     SourceChristmasCracker
   + Starters & Sides [SourceCarrot] <Bread, Pumpkin Seed, Mandarin Starter>
-    + Soups [SourcePumpkin] <Carrot Soup, Meat Soup, Tomato Soup, Pumpkin Soup, Broccoli Cheese Soup>
+    + Soups [SourcePumpkin] <Carrot Soup, Meat Soup, Tomato Soup, Pumpkin Soup, Broccoli Cheese Soup, Parsnip Soup?>
       SourceTomato
       SourceCarrot
       SourceBroccoli
       SourcePumpkin
       SourceMeat
-    + Sides [SourcePotato] <Chips, Mashed Potato, Onion Rings, Broccoli, Corn on the Cob, Roast Potato, Sweetcorn, Bamboo>
+      SourceParsnips?
+    + Sides [SourcePotato] <Chips, Mashed Potato, Onion Rings, Broccoli, Corn on the Cob, Roast Potato, Sweetcorn, Bamboo, Brussel Sprouts?, Roast Parsnips?, Yorkshire Puddings?>
       SourcePotato
       SourceBroccoli
       SourceCorn
       SourceOnion
+      SourceBrusselSprouts?
+      SourceParsnips?
+      SourceRoastingTray?
     SourceMandarin
     SourceChristmasCracker
   + Drinks [BeerTap]
@@ -287,6 +298,14 @@
     FancyPainting
     FancyRug
     FancyStatue
+  + Refined [RefinedSideboard?]
+    RefinedBouquet?
+    RefinedClock?
+    RefinedLamp?
+    RefinedPainting1?
+    RefinedPainting2?
+    RefinedSideboard?
+    RefinedStatue?
   + Seasonal [DecorationTree]
     ChristmasBanner
     FairyLights
@@ -301,6 +320,11 @@
     GhostStatue
     Pumpkin
     Skeleton
+    BatBuntingDecoration?
+    GhostBuntingDecoration?
+    PumpkinBuntingDecoration?
+    WallCandleDecoration?
+    WitchBroomDecoration?
     BunnyPoster
     Lantern
     FlowerArch

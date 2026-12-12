@@ -105,11 +105,19 @@ namespace PlateUpTycoon
             {
                 if (_ingredientSources != null) return _ingredientSources;
                 _ingredientSources = new HashSet<int>();
+                var referenced = new HashSet<int>();
                 foreach (System.Reflection.PropertyInfo p in typeof(ApplianceReferences).GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
                 {
-                    if (p.Name.StartsWith("Source") && p.PropertyType == typeof(int))
-                        _ingredientSources.Add((int)p.GetValue(null));
+                    if (p.PropertyType != typeof(int)) continue;
+                    int id = (int)p.GetValue(null);
+                    referenced.Add(id);
+                    if (p.Name.StartsWith("Source")) _ingredientSources.Add(id);
                 }
+                var added = new List<string>();
+                foreach (Appliance a in GameData.Main.Get<Appliance>())
+                    if (a != null && !referenced.Contains(a.ID) && TycoonMenuLayout.AssetKey(a.name).StartsWith("Source", System.StringComparison.OrdinalIgnoreCase) && _ingredientSources.Add(a.ID))
+                        added.Add(a.name);
+                if (added.Count > 0) Mod.LogInfo($"Appliance catalogue: ingredient sources known by their game name only: {string.Join(", ", added)}.");
                 return _ingredientSources;
             }
         }

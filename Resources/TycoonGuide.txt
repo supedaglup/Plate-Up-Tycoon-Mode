@@ -40,7 +40,7 @@ The Purchasing Desk now sells wallpaper and flooring. Decorating rooms your cust
 
 [star3] 3 Stars: Business Hours, Themes and Marketing
 The Business Hours card lets you add an Opening time (to get ready before customers come in) and a Closing time (to clean up before night), ranging from 0 to 15 seconds each. These can be set them at the Management Desk.
-The four restaurant theme cards are now unlocked in your Card Manager. Only one theme can be on at a time, and theme furniture now counts towards it as well as earning reputation.
+The restaurant theme cards are now unlocked in your Card Manager. Only one theme can be on at a time, and theme furniture now counts towards it as well as earning reputation.
 The Management Desk is now upgraded to allow for Marketing! Three are offered each day, and each costs coins and boosts your restaurant for a few days, with more customers, better tips, extra reputation and more. Up to three can run at once.
 You also now gain the Fast Casual Dining card, complement to the Take-Out card: with both on, while all customers order at the Ordering Counter, some will choose to sit down and eat, resulting in better rewards!
 

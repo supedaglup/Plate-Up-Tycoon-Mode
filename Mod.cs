@@ -11,7 +11,7 @@ namespace PlateUpTycoon
         public const string MOD_GUID = "com.lucas.plateuptycoon";
         public const string MOD_NAME = "Tycoon Mode";
         public const string MOD_VERSION = "0.3.1";
-        public const string BUILD = "2026-11-26 ia (release 0.3.1)";
+        public const string BUILD = "2026-12-12 ic (guide and public README edits from the public repository)";
         public const string MOD_AUTHOR = "supedaglup";
         public const string MOD_GAMEVERSION = ">=1.1.9";
 

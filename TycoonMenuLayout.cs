@@ -117,6 +117,16 @@ namespace PlateUpTycoon
 
         private static Dictionary<string, int> _references;
 
+        private static Dictionary<string, int> _assetNames;
+
+        internal static string AssetKey(string assetName)
+        {
+            if (string.IsNullOrEmpty(assetName)) return "";
+            var sb = new StringBuilder(assetName.Length);
+            foreach (char c in assetName) if (char.IsLetterOrDigit(c)) sb.Append(c);
+            return sb.ToString();
+        }
+
         private static bool TryResolve(string name, out int id)
         {
             if (_references == null)
@@ -129,6 +139,16 @@ namespace PlateUpTycoon
             }
             if (_references.TryGetValue(name, out id)) return true;
             if (Mod.CustomApplianceNames.TryGetValue(name, out id)) return true;
+            if (_assetNames == null)
+            {
+                _assetNames = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                foreach (Appliance a in GameData.Main.Get<Appliance>())
+                {
+                    string key = a != null ? AssetKey(a.name) : "";
+                    if (key.Length > 0 && !_assetNames.ContainsKey(key)) _assetNames[key] = a.ID;
+                }
+            }
+            if (_assetNames.TryGetValue(name, out id)) return true;
             return int.TryParse(name, out id);
         }
 
@@ -197,8 +217,9 @@ namespace PlateUpTycoon
             }
             if (raw.IconRef != null)
             {
-                if (TryResolve(raw.IconRef, out int iconID)) folder.IconApplianceID = iconID;
-                else Mod.LogWarning($"Menu layout line {raw.Line}: unknown icon appliance '{raw.IconRef}'.");
+                bool optionalIcon = raw.IconRef.EndsWith("?");
+                if (TryResolve(raw.IconRef.TrimEnd('?').Trim(), out int iconID)) folder.IconApplianceID = iconID;
+                else if (!optionalIcon) Mod.LogWarning($"Menu layout line {raw.Line}: unknown icon appliance '{raw.IconRef}'.");
             }
 
             var seen = new HashSet<int>();
@@ -223,9 +244,11 @@ namespace PlateUpTycoon
                 }
                 else if (child is string name)
                 {
+                    bool optional = name.EndsWith("?");
+                    if (optional) name = name.Substring(0, name.Length - 1).Trim();
                     if (!TryResolve(name, out int id))
                     {
-                        Mod.LogWarning($"Menu layout: unknown appliance '{name}' (folder '{raw.Name}').");
+                        if (!optional) Mod.LogWarning($"Menu layout: unknown appliance '{name}' (folder '{raw.Name}').");
                         continue;
                     }
                     if (!TycoonCatalogue.TryGet(id, out TycoonCatalogue.Entry entry)) continue;
@@ -257,9 +280,11 @@ namespace PlateUpTycoon
             {
                 string name = part.Trim();
                 if (name.Length == 0) continue;
+                bool optional = name.EndsWith("?");
+                if (optional) name = name.Substring(0, name.Length - 1).Trim();
                 if (!_dishesByName.TryGetValue(name, out Dish dish))
                 {
-                    Mod.LogWarning($"Menu layout line {raw.Line}: unknown recipe '{name}' (folder '{raw.Name}').");
+                    if (!optional) Mod.LogWarning($"Menu layout line {raw.Line}: unknown recipe '{name}' (folder '{raw.Name}').");
                     continue;
                 }
                 var dishes = new List<Dish> { dish };

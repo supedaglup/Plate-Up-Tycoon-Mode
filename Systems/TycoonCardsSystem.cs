@@ -108,7 +108,7 @@ namespace PlateUpTycoon.Systems
             if (stars >= TycoonUnlocks.HOURS_STAR && Mod.BusinessHoursCard != null && !HasCard(Mod.BusinessHoursCard.ID))
                 Reward(Mod.BusinessHoursCard.ID, TycoonUnlocks.HOURS_STAR, true, Customs.BusinessHoursCard.NAME);
             if (stars >= TycoonUnlocks.THEMES_STAR)
-                foreach (ThemeUnlock theme in PrimaryThemes())
+                foreach (Unlock theme in PrimaryThemes())
                     if (!HasCard(theme.ID)) Reward(theme.ID, TycoonUnlocks.THEMES_STAR, false, theme.Name);
             if (Mod.FiveStarPricesCard != null)
             {
@@ -132,15 +132,30 @@ namespace PlateUpTycoon.Systems
             ManageTycoonAnnouncements.Announce(EntityManager, Time.RealTotalTime, GetFrontDoor(false), $"{star}-star reward: {name}");
         }
 
-        private static List<ThemeUnlock> _themes;
+        private static List<Unlock> _themes;
 
-        internal static List<ThemeUnlock> PrimaryThemes()
+        internal static List<Unlock> PrimaryThemes()
         {
             if (_themes != null) return _themes;
-            _themes = new List<ThemeUnlock>();
-            foreach (ThemeUnlock t in GameData.Main.Get<ThemeUnlock>()) if (t != null && t.IsPrimary) _themes.Add(t);
+            _themes = new List<Unlock>();
+            var seen = new HashSet<int>();
+            var names = new List<string>();
+            foreach (ThemeUnlock t in GameData.Main.Get<ThemeUnlock>())
+                if (t != null && t.IsPrimary && seen.Add(t.ID)) { _themes.Add(t); names.Add($"{t.Name} ({t.Type})"); }
+            foreach (UnlockCard c in GameData.Main.Get<UnlockCard>())
+            {
+                if (c == null || c.UnlockGroup != UnlockGroup.PrimaryTheme || c.Effects == null || seen.Contains(c.ID)) continue;
+                foreach (UnlockEffect effect in c.Effects)
+                    if (effect is ThemeAddEffect theme)
+                    {
+                        seen.Add(c.ID);
+                        _themes.Add(c);
+                        names.Add($"{c.Name} ({theme.AddsTheme})");
+                        break;
+                    }
+            }
             _themes.Sort((a, b) => a.ID.CompareTo(b.ID));
-            Mod.LogInfo($"Cards: primary theme cards: {string.Join(", ", _themes.ConvertAll(t => $"{t.Name} ({t.Type})"))}.");
+            Mod.LogInfo($"Cards: {_themes.Count} primary theme card(s): {string.Join(", ", names)}.");
             return _themes;
         }
 
