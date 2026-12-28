@@ -51,12 +51,9 @@ namespace PlateUpTycoon.Systems
                 added = false;
                 foreach (Dish d in GameData.Main.Get<Dish>())
                 {
-                    if (d == null || inside.Contains(d.ID) || !d.IsUnlockable || d.Requires == null || d.Requires.Count == 0) continue;
+                    if (d == null || inside.Contains(d.ID) || !d.IsUnlockable || !TycoonRecipeShop.IsAddOn(d)) continue;
                     if (TycoonRecipeShop.IsHiddenRecipe(d)) continue;
-                    bool ok = true;
-                    foreach (Unlock r in d.Requires)
-                        if (!(r is Dish) || !inside.Contains(r.ID)) { ok = false; break; }
-                    if (!ok) continue;
+                    if (!TycoonRecipeShop.NeedsMet(d, inside.Contains, dishesOnly: false)) continue;
                     inside.Add(d.ID);
                     candidates.Add(d);
                     added = true;
@@ -74,7 +71,7 @@ namespace PlateUpTycoon.Systems
                 {
                     bool ready = true;
                     if (NumeralBefore.TryGetValue(d.ID, out int before)) ready = before == 0 || placed.Contains(before) || !inside.Contains(before);
-                    else foreach (Unlock r in d.Requires) if (!placed.Contains(r.ID)) { ready = false; break; }
+                    else ready = TycoonRecipeShop.NeedsMet(d, placed.Contains, dishesOnly: false);
                     if (ready && (best == null || Compare(d, best) < 0)) best = d;
                 }
                 if (best == null) break;
@@ -122,6 +119,29 @@ namespace PlateUpTycoon.Systems
                         foreach (Dish addOn in Track(d.ID)) set.Add(addOn.ID);
                 _inTracks = set;
                 Mod.LogInfo($"Recipe Mastery: {set.Count} add-on(s) are earned by Mastery and not sold by Smokey.");
+                var notMain = new List<string>();
+                foreach (Dish d in TycoonRecipeShop.AllDishes())
+                {
+                    if (d == null || (d.Type != DishType.Base && d.Type != DishType.Main) || TycoonRecipeShop.IsMainDish(d)) continue;
+                    var needs = new List<string>();
+                    if (d.Requires != null) foreach (Unlock r in d.Requires) if (r != null) needs.Add($"{r.name}{(r is Dish ? "" : " (" + r.GetType().Name + ")")}");
+                    notMain.Add($"{d.name} = {TycoonRecipeShop.DisplayName(d)} ({d.Type}, needs {(needs.Count == 0 ? "nothing" : string.Join(" + ", needs))})");
+                }
+                Mod.LogInfo($"Recipe Mastery: main-type dishes that need another dish: {string.Join("; ", notMain)}.");
+                if (GameData.Main.TryGet<Dish>(KitchenLib.References.DishReferences.TurkeyBase, out Dish turkey, false) && turkey != null)
+                    Mod.LogInfo($"Recipe Mastery: Turkey in the game data: '{turkey.name}' shown as '{TycoonRecipeShop.DisplayName(turkey)}', {turkey.Type}, main {TycoonRecipeShop.IsMainDish(turkey)}, unlockable {turkey.IsUnlockable}, hidden: {TycoonRecipeShop.HiddenReason(turkey) ?? "no"}, needs {turkey.Requires?.Count ?? 0}, blocked by {turkey.BlockedBy?.Count ?? 0}.");
+                else Mod.LogInfo("Recipe Mastery: the Turkey recipe (KitchenLib's TurkeyBase ID) is not in the game data.");
+                var family = new List<string>();
+                foreach (Dish d in TycoonRecipeShop.AllDishes())
+                {
+                    string n = d?.name ?? "";
+                    if (n.IndexOf("Turkey", System.StringComparison.OrdinalIgnoreCase) < 0 && n.IndexOf("Wellington", System.StringComparison.OrdinalIgnoreCase) < 0
+                        && n.IndexOf("Gravy", System.StringComparison.OrdinalIgnoreCase) < 0 && n.IndexOf("Horseradish", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    var needs = new List<string>();
+                    if (d.Requires != null) foreach (Unlock r in d.Requires) if (r != null) needs.Add($"{r.name}#{r.ID}");
+                    family.Add($"{n}#{d.ID} '{TycoonRecipeShop.DisplayName(d)}' {d.Type} needs [{string.Join(", ", needs)}]");
+                }
+                Mod.LogInfo($"Recipe Mastery: turkey family in the game data: {string.Join("; ", family)}.");
             }
             return _inTracks.Contains(dishID);
         }
@@ -252,7 +272,7 @@ namespace PlateUpTycoon.Systems
                 if (owned.Contains(d.ID)) continue;
                 bool ok = true;
                 if (NumeralBefore.TryGetValue(d.ID, out int before)) ok = before == 0 || owned.Contains(before);
-                else if (d.Requires != null) foreach (Unlock r in d.Requires) if (r.ID != root && !owned.Contains(r.ID)) { ok = false; break; }
+                else ok = TycoonRecipeShop.NeedsMet(d, id => id == root || owned.Contains(id), dishesOnly: false);
                 if (ok && d.BlockedBy != null)
                     foreach (Unlock b in d.BlockedBy) if (b != null && owned.Contains(b.ID)) { ok = false; break; }
                 if (ok) return d;

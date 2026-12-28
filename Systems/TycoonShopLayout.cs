@@ -336,7 +336,8 @@ namespace PlateUpTycoon.Systems
 
         public HashSet<(int x, int z)> Region = new HashSet<(int x, int z)>();
 
-        public static TycoonShopLayout PlanTopCorner(TileManager tiles, (int x, int z) start, int maxShelves, List<Vector3> solids, float minZ)
+        public static TycoonShopLayout PlanTopCorner(TileManager tiles, (int x, int z) start, int maxShelves, List<Vector3> solids, float minZ,
+            ICollection<(int x, int z)> covered = null)
         {
             TycoonShopLayout plan = Plan(tiles, start, 0, protectOccupants: true);
             if (plan == null) return null;
@@ -355,11 +356,22 @@ namespace PlateUpTycoon.Systems
             foreach ((int x, int z) t in plan.Region) { top = Mathf.Max(top, t.z); cx += t.x; }
             cx /= plan.Region.Count;
 
+            var under = new HashSet<(int x, int z)>();
+            if (covered != null) foreach ((int x, int z) t in covered) if (plan.Region.Contains(t)) under.Add(t);
+            int keeperRow = top;
+            foreach ((int x, int z) t in under) if (t.z == top) { keeperRow = top - 1; break; }
+            if (under.Count > 0)
+            {
+                float ux = 0f;
+                foreach ((int x, int z) t in under) ux += t.x;
+                cx = ux / under.Count;
+            }
+
             (int x, int z) keeper = (0, 0);
             float best = float.MaxValue;
             foreach ((int x, int z) t in plan.Region)
             {
-                if (t.z != top || solidTiles.Contains(t) || plan.Doors.Contains(t)) continue;
+                if (t.z != keeperRow || solidTiles.Contains(t) || under.Contains(t) || plan.Doors.Contains(t)) continue;
                 var c = (t.x, t.z - 1);
                 var f = (t.x, t.z - 2);
                 if (!room.Contains(c) || !room.Contains(f) || solidTiles.Contains(c) || solidTiles.Contains(f)) continue;
@@ -374,6 +386,7 @@ namespace PlateUpTycoon.Systems
             (int x, int z) front = Key(plan.CounterAt - plan.Away);
 
             var blocked = new HashSet<(int x, int z)>(solidTiles) { keeper, counter };
+            blocked.UnionWith(under);
             var mustTouch = new List<(int x, int z)>(solidTiles);
             int bottom = int.MaxValue, minX = int.MaxValue, maxX = int.MinValue;
             foreach ((int x, int z) t in plan.Region) { bottom = Mathf.Min(bottom, t.z); minX = Mathf.Min(minX, t.x); maxX = Mathf.Max(maxX, t.x); }

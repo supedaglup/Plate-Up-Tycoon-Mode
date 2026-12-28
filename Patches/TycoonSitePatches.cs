@@ -82,6 +82,14 @@ namespace PlateUpTycoon.Patches
         private static bool Prefix() => !TycoonSession.IsActive;
     }
 
+    /// <summary>The game now builds a greenhouse in the top of the garage, where her shop stands.</summary>
+    [HarmonyPatch(typeof(CreateGreenhouse), "OnUpdate")]
+    public static class TycoonNoGreenhousePatch
+    {
+        [HarmonyPrefix]
+        private static bool Prefix() => !TycoonSession.IsActive;
+    }
+
     /// <summary>What the loading bay needs.</summary>
     [HarmonyPatch(typeof(UpdateLoadoutStatus), "OnUpdate")]
     public static class TycoonLoadoutStatusPatch

@@ -11,8 +11,10 @@
 #
 # - [IconAppliance] is optional: the folder's tile shows that appliance's picture (else its first appliance).
 # - <Recipe, Recipe...> is optional: the folder also gets every ingredient those recipes and all their Recipe Mastery
-#   add-ons need (English recipe names), so an add-on's ingredients sit with their recipe. Anything already in the
-#   folder or one of its sub-folders is not repeated. The menu log marks those as "(recipe)".
+#   add-ons need (English recipe names, or the recipe's object name in the game data such as Turkey Base), so an
+#   add-on's ingredients sit with their recipe. Anything already in the
+#   folder or one of its sub-folders is not repeated, nor is anything this file names outside the Ingredients
+#   folder (tins, trays, crackers...: only food sits under Ingredients). The menu log marks those as "(recipe)".
 # - {FallbackCategory} only goes on top-level folders: purchasable appliances this file does not mention
 #   are added to the end of the top-level folder whose fallback category the game's shop tags point to,
 #   so nothing is ever missing. The menu log (TycoonMenuLayout.txt) marks those as "(auto)".
@@ -109,12 +111,14 @@
     SourceFish
     SourceFish2
     SourcePotato
-  + Turkey [SourceTurkey] <Turkey, Beef Wellington?, Extra Gravy?, Horseradish Sauce?>
+  + Turkey [SourceTurkey] <Turkey Base>
     SourceTurkey
     SourceCranberry
+  + Beef Wellington [SourceBeef?] <Beef Wellington Base?>
     SourceBeef?
-    SourceGravyBoats?
-    SourceHorseradish?
+    SourceMushroom
+    SourceFlour
+    SourceButter
   + Pizza [SourceCheese] <Pizza>
     SourceFlour
     SourceTomato
@@ -132,14 +136,12 @@
     SourceTomato
     SourceCheese
     SourceOnion
-    + Lasagne [SourceLasagneTray]
+    + Lasagne [SourceLasagnePastaSheet]
       SourceLasagnePastaSheet
-      SourceLasagneTray
       SourceButter
   + Fajitas [SourceBellPeppers] <Fajitas>
   + Sandwiches <Sandwiches>
-  + Tacos [ProviderTacoTray] <Tacos>
-    ProviderTacoTray
+  + Tacos [ProviderTortilla] <Tacos>
     ProviderTortilla
     SourceMince
     SourceLettuce
@@ -149,23 +151,16 @@
       SourceAvocado
       SourceLime
     SourceBellPeppers
-    SourceFryingPan
   + Desserts [SourceIceCream] <Cheese Board, Affogato, Dessert Waffles, Sticky Toffee Pudding?, Strawberry Trifle?, Poached Pear?>
     + Ice Cream [SourceIceCream] <Ice Cream, Ice Cream - Bananas, Ice Cream - Nuts, Ice Cream - Strawberry>
       SourceIceCream
-    + Sundaes [SourceSundaeGlasses] <Sundaes>
-      SourceSundaeGlasses
+    + Sundaes [SourceChocolateSyrup] <Sundaes>
       SourceChocolateSyrup
       SourceStrawberrySyrup
       SourceStrawberry
       SourceBananas
       SourceNuts
-    + Cakes [SourceBigCakeTin] <Cakes>
-      SourceBigCakeTin
-      SourceBrownieTray
-      SourceCookieTray
-      SourceCupcakeTray
-      SourceDoughnutTray
+    + Cakes [SourceChocolate] <Cakes>
       SourceChocolate
       SourceLemon
       SourceFlour
@@ -174,7 +169,6 @@
       SourceButter
     SourceCheese
     SourceCherry
-    SourceChristmasCracker
   + Starters & Sides [SourceCarrot] <Bread, Pumpkin Seed, Mandarin Starter>
     + Soups [SourcePumpkin] <Carrot Soup, Meat Soup, Tomato Soup, Pumpkin Soup, Broccoli Cheese Soup, Parsnip Soup?>
       SourceTomato
@@ -190,9 +184,7 @@
       SourceOnion
       SourceBrusselSprouts?
       SourceParsnips?
-      SourceRoastingTray?
     SourceMandarin
-    SourceChristmasCracker
   + Drinks [BeerTap]
     BeerTap
     + Wine [WineBarrel]
@@ -222,6 +214,20 @@
     PotStack
     ServingBoardStack
     WokStack
+  # Only food goes under Ingredients: tins, trays, glasses and pans a recipe needs live here. Anything named outside
+  # the Ingredients folder is never added to a recipe folder by its <Recipe> list either.
+  + Trays & Tins [SourceBigCakeTin]
+    SourceBigCakeTin
+    SourceBrownieTray
+    SourceCookieTray
+    SourceCupcakeTray
+    SourceDoughnutTray
+    SourceLasagneTray
+    ProviderTacoTray
+    SourceFryingPan
+    SourceSundaeGlasses
+    SourceGravyBoats
+    SourceRoastingTray?
   + Tools [SharpKnifeProvider]
     RollingPinProvider
     SharpKnifeProvider
@@ -263,6 +269,7 @@
     SharpCutlery
     SpecialsMenuBox
     ColouringBookStand
+    SourceChristmasCracker
   + Buffet [BuffetCounter]
     BuffetCounter
     BuffetCounterHeated

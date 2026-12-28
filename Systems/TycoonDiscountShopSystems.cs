@@ -61,7 +61,9 @@ namespace PlateUpTycoon.Systems
             using (EntityQuery appliances = EntityManager.CreateEntityQuery(typeof(CAppliance), typeof(CPosition)))
             using (NativeArray<CPosition> positions = appliances.ToComponentDataArray<CPosition>(Allocator.Temp))
                 foreach (CPosition p in positions) solids.Add(p.Position);
-            TycoonShopLayout plan = TycoonShopLayout.PlanTopCorner(TileManager, start, TycoonDiscountShop.MAX_STANDS, solids, TycoonDiscountShop.RegionMinZ);
+            var covered = new List<(int x, int z)>();
+            for (int dx = -4; dx <= -2; dx++) covered.Add(TycoonShopLayout.Key(LobbyPositionAnchors.Workshop + new Vector3(dx, 0f, 3f)));
+            TycoonShopLayout plan = TycoonShopLayout.PlanTopCorner(TileManager, start, TycoonDiscountShop.MAX_STANDS, solids, TycoonDiscountShop.RegionMinZ, covered);
             if (plan == null)
             {
                 Mod.LogWarning("Discount shop: no room for it in the top of the garage; no shop.");
@@ -367,7 +369,7 @@ namespace PlateUpTycoon.Systems
                 int id = TycoonCompany.CratesToDeliver[0];
                 if (!GameData.Main.TryGet<Appliance>(id, out Appliance _)) { TycoonCompany.CratesToDeliver.RemoveAt(0); continue; }
                 if (!envelopes.FindTile(ref placedTile, postTiles, out Vector3 position)) { Mod.LogWarning("Discount shop: no free post tile; the other boxes arrive tomorrow."); break; }
-                PostHelpers.CreateApplianceParcel(EntityManager, position, id);
+                TycoonCatalogue.Deliver(EntityManager, position, id);
                 TycoonCompany.CratesToDeliver.RemoveAt(0);
                 delivered.Add(TycoonDiscountShop.NameOf(id));
             }

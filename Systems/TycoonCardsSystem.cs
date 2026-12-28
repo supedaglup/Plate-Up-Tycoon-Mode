@@ -432,9 +432,11 @@ namespace PlateUpTycoon.Systems
             for (int depth = 0; depth < 8; depth++)
             {
                 Dish parent = null;
-                if (dish.Requires != null)
-                    foreach (Unlock r in dish.Requires)
-                        if (r is Dish d && d.ID != dish.ID && cardDishes.Contains(d.ID)) { parent = d; break; }
+                foreach (Unlock r in TycoonRecipeShop.Requirements(dish))
+                    if (r is Dish d && d.ID != dish.ID && cardDishes.Contains(d.ID)) { parent = d; break; }
+                if (parent == null)
+                    foreach (int alt in TycoonRecipeShop.AlternativeParents(dish))
+                        if (cardDishes.Contains(alt) && GameData.Main.TryGet<Dish>(alt, out Dish a)) { parent = a; break; }
                 if (parent == null) return dish.ID;
                 dish = parent;
             }

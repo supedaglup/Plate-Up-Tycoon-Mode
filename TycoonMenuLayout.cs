@@ -159,6 +159,10 @@ namespace PlateUpTycoon
 
             var placed = new HashSet<int>();
             _collapsed.Clear();
+            _notFood.Clear();
+            foreach (object child in raw.Children)
+                if (child is RawFolder top && !string.Equals(top.FallbackName, nameof(TycoonCatalogue.Category.Ingredients), StringComparison.OrdinalIgnoreCase))
+                    CollectNamed(top, _notFood);
             Folder root = Resolve(raw, placed, isRoot: true);
             DropLooseDuplicates(root);
 
@@ -261,6 +265,16 @@ namespace PlateUpTycoon
         }
 
         private static Dictionary<string, Dish> _dishesByName;
+        private static readonly HashSet<int> _notFood = new HashSet<int>();
+
+        private static void CollectNamed(RawFolder raw, HashSet<int> ids)
+        {
+            foreach (object child in raw.Children)
+            {
+                if (child is RawFolder sub) CollectNamed(sub, ids);
+                else if (child is string name && TryResolve(name.TrimEnd('?').Trim(), out int id)) ids.Add(id);
+            }
+        }
 
         private static void AddRecipeIngredients(Folder folder, RawFolder raw, HashSet<int> placed)
         {
@@ -272,6 +286,8 @@ namespace PlateUpTycoon
                     string name = TycoonRecipeShop.DisplayName(d);
                     if (!string.IsNullOrEmpty(name) && !_dishesByName.ContainsKey(name)) _dishesByName[name] = d;
                 }
+                foreach (Dish d in GameData.Main.Get<Dish>())
+                    if (d != null && !string.IsNullOrEmpty(d.name) && !_dishesByName.ContainsKey(d.name)) _dishesByName[d.name] = d;
             }
             var present = new HashSet<int>();
             CollectIDs(folder, present);
@@ -292,7 +308,7 @@ namespace PlateUpTycoon
                 foreach (Dish d in dishes)
                     foreach (int id in Systems.TycoonCardEffectsSystem.NeededFor(d, none))
                     {
-                        if (present.Contains(id)) continue;
+                        if (present.Contains(id) || _notFood.Contains(id)) continue;
                         if (!TycoonCatalogue.TryGet(id, out TycoonCatalogue.Entry entry) || entry.Category != TycoonCatalogue.Category.Ingredients) continue;
                         present.Add(id);
                         placed.Add(id);

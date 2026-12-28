@@ -91,9 +91,8 @@ namespace PlateUpTycoon.Systems
                     bool applied = Has<CTycoonCardApplied>(entities[i]);
 
                     bool want = card.Enabled;
-                    if (want && unlock is Dish needsParent && needsParent.Requires != null)
-                        foreach (Unlock r in needsParent.Requires)
-                            if (r is Dish && r.ID != card.UnlockID && !appliedIDs.Contains(r.ID)) { want = false; waiting.Add(card.UnlockID); break; }
+                    if (want && unlock is Dish needsParent && !TycoonRecipeShop.NeedsMet(needsParent, appliedIDs.Contains, dishesOnly: true))
+                    { want = false; waiting.Add(card.UnlockID); }
                     if (want && !applied && unlock is Dish dish)
                     {
                         if (items == null) Gather(out items, out processes, out owned);

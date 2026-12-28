@@ -59,7 +59,7 @@ namespace PlateUpTycoon.Systems
                     Mod.LogInfo($"Delivered wallpaper/flooring {order.ApplianceID}.");
                     continue;
                 }
-                PostHelpers.CreateApplianceParcel(EntityManager, position, order.ApplianceID);
+                TycoonCatalogue.Deliver(EntityManager, position, order.ApplianceID);
                 EntityManager.DestroyEntity(orders[i]);
                 Mod.LogInfo($"Delivered parcel for appliance {order.ApplianceID}.");
             }

@@ -17,7 +17,10 @@ namespace PlateUpTycoon
             public int Cost;
             public Category Category;
             public bool IsUpgrade;
+            public int ParcelItemID;
         }
+
+        public const int PARCEL_CRATE_PRICE = 45;
 
         private static List<Entry> _all;
         private static List<Entry> _withoutUpgrades;
@@ -87,6 +90,7 @@ namespace PlateUpTycoon
                     IsUpgrade = upgrade,
                 });
             }
+            AddParcelCrates();
             _all.Sort((a, b) => a.Cost != b.Cost ? a.Cost.CompareTo(b.Cost) : string.CompareOrdinal(a.Name, b.Name));
             _withoutUpgrades = _all.FindAll(e => !e.IsUpgrade);
             _sold = _all.FindAll(e => !NeverSold(e));
@@ -95,6 +99,63 @@ namespace PlateUpTycoon
 
             Mod.LogInfo($"Appliance catalogue built: {_withoutUpgrades.Count} shop appliances + {_all.Count - _withoutUpgrades.Count} upgrades.");
             TycoonPricing.WritePriceList(_all);
+        }
+
+        private static void AddParcelCrates()
+        {
+            var have = new HashSet<int>();
+            foreach (Entry e in _all) have.Add(e.ApplianceID);
+            int defaultProvider = GameData.Main.ReferableObjects.DefaultProvider != null ? GameData.Main.ReferableObjects.DefaultProvider.ID : 0;
+            var added = new List<string>();
+            foreach (Dish dish in GameData.Main.Get<Dish>())
+            {
+                if (dish?.MinimumIngredients == null) continue;
+                foreach (Item item in dish.MinimumIngredients)
+                {
+                    if (item == null || !(item.DedicatedProvider is Appliance crate) || crate.ID == defaultProvider || have.Contains(crate.ID)) continue;
+                    if (Mod.IsTycoonDesk(crate.ID)) continue;
+                    if (StartingKit.Contains(crate.ID)) continue;
+                    have.Add(crate.ID);
+                    string name = Distinct(!string.IsNullOrEmpty(crate.Name) ? crate.Name : item.name, item, _all);
+                    int cost = TycoonPricing.IsListed(crate) ? TycoonPricing.Price(crate, Category.Ingredients, false) : PARCEL_CRATE_PRICE;
+                    _all.Add(new Entry { ApplianceID = crate.ID, Name = name, Cost = cost, Category = Category.Ingredients, ParcelItemID = item.ID });
+                    added.Add($"{name} ({item.name})");
+                }
+            }
+            Mod.LogInfo($"Appliance catalogue: ingredient crates sold as ingredient parcels: {(added.Count == 0 ? "none" : string.Join(", ", added))}.");
+        }
+
+        private static readonly HashSet<int> StartingKit = new HashSet<int>
+        {
+            KitchenLib.References.ApplianceReferences.PlateStackStarting, KitchenLib.References.ApplianceReferences.PlateStackWeakStarting,
+            KitchenLib.References.ApplianceReferences.SinkStarting, KitchenLib.References.ApplianceReferences.SinkWeakStarting,
+        };
+
+        private static string Distinct(string name, Item item, List<Entry> all)
+        {
+            bool twin = false;
+            foreach (Entry e in all) if (e.Name == name) { twin = true; break; }
+            if (!twin) foreach (Dish dish in GameData.Main.Get<Dish>())
+                {
+                    if (dish?.MinimumIngredients == null) continue;
+                    foreach (Item other in dish.MinimumIngredients)
+                        if (other != null && other.ID != item.ID && other.DedicatedProvider is Appliance a && a.ID != item.DedicatedProvider.ID && a.Name == name) twin = true;
+                }
+            if (!twin) return name;
+            string kind = item.name ?? "";
+            int dash = kind.LastIndexOf(" - ", System.StringComparison.Ordinal);
+            if (dash >= 0) kind = kind.Substring(dash + 3);
+            if (kind.EndsWith(" Raw")) kind = kind.Substring(0, kind.Length - 4);
+            kind = kind.Trim();
+            return kind.Length == 0 || kind == name ? name : $"{name} ({kind})";
+        }
+
+        public static void Deliver(Unity.Entities.EntityManager em, UnityEngine.Vector3 position, int applianceID)
+        {
+            if (TryGetAny(applianceID, out Entry entry) && entry.ParcelItemID != 0)
+                Kitchen.PostHelpers.CreateIngredientParcel(new Kitchen.EntityContext(em), position, entry.ParcelItemID);
+            else
+                Kitchen.PostHelpers.CreateApplianceParcel(em, position, applianceID);
         }
 
         private static HashSet<int> _ingredientSources;

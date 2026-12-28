@@ -92,6 +92,7 @@ namespace PlateUpTycoon.UI
             _root.SetActive(true);
             _card.SetUnlock(unlock);
             SetLayer(_root.transform, UI_LAYER);
+            SendToBack(_root);
             _shownCard = cardID;
             Fit();
             if (!_logged)
@@ -117,11 +118,25 @@ namespace PlateUpTycoon.UI
             if (measured > 0.0001f) _root.transform.localScale = Vector3.one * (wanted / measured);
         }
 
+        private static void SendToBack(GameObject root)
+        {
+            foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true)) r.sortingOrder = BACK_ORDER;
+        }
+
+        private const int BACK_ORDER = -32000;
+        private const float BACK_DEPTH = 0.9f;
+        private static bool _loggedDepth;
+
         private static void Place()
         {
             Camera camera = MenuCamera();
             if (camera == null) return;
-            float depth = camera.nearClipPlane + 2f;
+            float depth = camera.orthographic ? Mathf.Lerp(camera.nearClipPlane, camera.farClipPlane, BACK_DEPTH) : camera.nearClipPlane + 2f;
+            if (!_loggedDepth)
+            {
+                _loggedDepth = true;
+                Mod.LogInfo($"Card preview: drawn {depth:0.#} from the camera (near {camera.nearClipPlane:0.##}, far {camera.farClipPlane:0.#}), sorting order {BACK_ORDER}.");
+            }
             _root.transform.position = camera.ViewportToWorldPoint(new Vector3(CARD_SCREEN_POINT.x, CARD_SCREEN_POINT.y, depth));
             _root.transform.rotation = camera.transform.rotation;
         }

@@ -202,9 +202,9 @@ namespace PlateUpTycoon.Systems
             foreach (Dish d in GameData.Main.Get<Dish>())
             {
                 if (d == null || !d.IsUnlockable || d.Type == DishType.Base || known.Contains(d.ID)) continue;
-                if (d.Requires == null || d.Requires.Count == 0) continue;
+                if (TycoonRecipeShop.Requirements(d).Count == 0) continue;
                 bool ok = true, onOwnRecipe = false;
-                foreach (Unlock r in d.Requires)
+                foreach (Unlock r in TycoonRecipeShop.Requirements(d))
                 {
                     if (r == null || !have.Contains(r.ID)) { ok = false; break; }
                     if (r is Dish) onOwnRecipe = true;

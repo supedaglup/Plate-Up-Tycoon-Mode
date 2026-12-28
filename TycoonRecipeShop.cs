@@ -163,8 +163,7 @@ namespace PlateUpTycoon
             if (d == null) return "missing";
             string own = OwnHiddenReason(d);
             if (own != null) return own;
-            if (d.Requires != null)
-                foreach (Unlock r in d.Requires)
+            foreach (Unlock r in Requirements(d))
                     if (r is Dish rd && rd.ID != d.ID && OwnHiddenReason(rd) is string why && why != "companion") return $"needs a hidden dish ({DisplayName(rd)}: {why})";
             return null;
         }
@@ -176,30 +175,7 @@ namespace PlateUpTycoon
             if (!HasGameName(d)) return "no name in the game (unused)";
             if (Companions().Contains(d.ID)) return "companion";
             if (IsDefaultOption(d)) return "default choice (the base recipe already works this way)";
-            if (UnsuppliedIngredient(d) is string item) return $"ingredient with no working supply in the game data ({item})";
             return null;
-        }
-
-        private static readonly Dictionary<int, string> _unsupplied = new Dictionary<int, string>();
-
-        public static string UnsuppliedIngredient(Dish d)
-        {
-            if (d == null || d.MinimumIngredients == null) return null;
-            if (_unsupplied.TryGetValue(d.ID, out string cached)) return cached;
-            string found = null;
-            int defaultProvider = GameData.Main.ReferableObjects.DefaultProvider != null ? GameData.Main.ReferableObjects.DefaultProvider.ID : 0;
-            foreach (Item item in d.MinimumIngredients)
-            {
-                if (item == null || !(item.DedicatedProvider is Appliance provider) || provider.ID == defaultProvider) continue;
-                bool sold = ((provider.IsPurchasable && !provider.PreventSale) || provider.IsPurchasableAsUpgrade || provider.IsAnUpgrade) && provider.PurchaseCost > 0;
-                if (sold) continue;
-                if ((provider.Properties != null && provider.Properties.Count > 0) || (provider.Processes != null && provider.Processes.Count > 0)) continue;
-                found = item.name;
-                Mod.LogInfo($"Recipe shop: '{DisplayName(d)}' is not offered: its ingredient '{item.name}' has no working supply in the game data (provider '{provider.name}').");
-                break;
-            }
-            _unsupplied[d.ID] = found;
-            return found;
         }
 
         public static bool IsDefaultOption(Dish d)
@@ -239,12 +215,67 @@ namespace PlateUpTycoon
             return set;
         }
 
+        public static readonly HashSet<string> StandaloneMainAssets = new HashSet<string> { "Beef Wellington Base" };
+
+        public static readonly Dictionary<string, string[]> AlsoAddOnOfAssets = new Dictionary<string, string[]>
+        {
+            ["Extra Gravy Extra"] = new[] { "Beef Wellington Base" },
+            ["Horseradish Extra"] = new[] { "Beef Wellington Base" },
+        };
+
+        private static readonly List<Unlock> NoRequirements = new List<Unlock>();
+
+        public static bool IsStandaloneMain(Dish d) => d != null && d.name != null && StandaloneMainAssets.Contains(d.name);
+
+        public static List<Unlock> Requirements(Dish d)
+        {
+            if (d == null || d.Requires == null) return NoRequirements;
+            if (!IsStandaloneMain(d)) return d.Requires;
+            return d.Requires.FindAll(r => !(r is Dish));
+        }
+
+        private static Dictionary<int, List<int>> _altParents;
+
+        public static List<int> AlternativeParents(Dish d)
+        {
+            if (_altParents == null)
+            {
+                _altParents = new Dictionary<int, List<int>>();
+                var byAsset = new Dictionary<string, int>();
+                foreach (Dish x in AllDishes()) if (x != null && x.name != null && !byAsset.ContainsKey(x.name)) byAsset[x.name] = x.ID;
+                foreach (KeyValuePair<string, string[]> pair in AlsoAddOnOfAssets)
+                {
+                    if (!byAsset.TryGetValue(pair.Key, out int addOn)) continue;
+                    var parents = new List<int>();
+                    foreach (string p in pair.Value) if (byAsset.TryGetValue(p, out int id)) parents.Add(id);
+                    if (parents.Count > 0) _altParents[addOn] = parents;
+                }
+            }
+            return d != null && _altParents.TryGetValue(d.ID, out List<int> list) ? list : new List<int>();
+        }
+
+        public static bool NeedsMet(Dish d, System.Func<int, bool> has, bool dishesOnly)
+        {
+            bool all = true;
+            foreach (Unlock r in Requirements(d))
+            {
+                if (r == null || r.ID == d.ID) continue;
+                if (!(r is Dish)) { if (dishesOnly) continue; all = false; break; }
+                if (!has(r.ID)) { all = false; break; }
+            }
+            if (all) return true;
+            foreach (int alt in AlternativeParents(d)) if (has(alt)) return true;
+            return false;
+        }
+
+        public static bool IsAddOn(Dish d) => Requirements(d).Count > 0 || AlternativeParents(d).Count > 0;
+
         public static bool IsMain(int dishID) => GameData.Main.TryGet<Dish>(dishID, out Dish d, false) && IsMainDish(d);
 
         public static bool IsMainDish(Dish d)
         {
             if (d == null || (d.Type != DishType.Base && d.Type != DishType.Main)) return false;
-            if (d.Requires != null) foreach (Unlock r in d.Requires) if (r is Dish && r.ID != d.ID) return false;
+            foreach (Unlock r in Requirements(d)) if (r is Dish && r.ID != d.ID) return false;
             return true;
         }
 
@@ -252,7 +283,8 @@ namespace PlateUpTycoon
         {
             if (IsMainDish(d)) return SECTION_MAINS;
             bool needsDish = false;
-            if (d.Requires != null) foreach (Unlock r in d.Requires) if (r is Dish) { needsDish = true; break; }
+            foreach (Unlock r in Requirements(d)) if (r is Dish) { needsDish = true; break; }
+            if (AlternativeParents(d).Count > 0) needsDish = true;
             if ((d.Type == DishType.Starter || d.Type == DishType.Dessert) && !needsDish) return SECTION_OWN;
             return SECTION_LINKED;
         }
