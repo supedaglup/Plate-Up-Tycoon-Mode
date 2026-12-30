@@ -110,8 +110,10 @@ namespace PlateUpTycoon.Systems
             int messes = TycoonDayPhases.MessesLeft, trash = TycoonDayPhases.TrashLeft;
             int players = UnityEngine.Mathf.Max(1, _players.CalculateEntityCount());
             int plates = TycoonDayPhases.DisposablePlates;
+            bool stand = TycoonNewRestaurant.IsCoffeeStand(EntityManager);
+            bool grandOpening = stand && day >= 1 && day <= TycoonEconomy.GRAND_OPENING_NIGHTS;
             TycoonEconomy.Bill bill = TycoonEconomy.CalculateBill(stars, tiles, appliances, value, ingredients, takings, messes, trash, players,
-                TycoonReputation.Current.Reputation, plates);
+                TycoonReputation.Current.Reputation, plates, stand, grandOpening);
 
             int loanPayment = 0;
             TycoonCompany.EnsureLoaded();
@@ -139,6 +141,11 @@ namespace PlateUpTycoon.Systems
             if (TycoonCompany.ActiveSlot > 0) NoteForWhiskers(TycoonCompany.ActiveSlot);
             if (HasSingleton<STycoonReputation>())
                 TycoonCompany.TotalReputation += UnityEngine.Mathf.RoundToInt(GetSingleton<STycoonReputation>().GainedToday);
+            if (stand && stars >= 2 && !TycoonCompany.StandTwoStars)
+            {
+                TycoonCompany.StandTwoStars = true;
+                Mod.LogInfo("Coffee stand: 2 stars reached; Meowser will explain its slower stars.");
+            }
             TycoonCompany.Save();
 
             economy.Stars = stars;
@@ -166,7 +173,7 @@ namespace PlateUpTycoon.Systems
             MoneyTracker.AddEvent(ctx, Mod.Ledger.ReputationTotal, UnityEngine.Mathf.RoundToInt(rep.Reputation * 100f));
             MoneyTracker.AddEvent(ctx, Mod.Ledger.StarChange, rep.LastStarChange);
 
-            Mod.LogInfo($"Closing day {day} ({stars} star): takings {takings} (tips {rep.TipsToday}); bill {bill.Total} = utilities {bill.Utilities} ({appliances} appliances) + upkeep {bill.Upkeep} (worth {value}) "
+            Mod.LogInfo($"Closing day {day} ({stars} star{(stand ? ", coffee stand" : "")}{(grandOpening ? ", grand opening" : "")}): takings {takings} (tips {rep.TipsToday}); bill {bill.Total} = utilities {bill.Utilities} ({appliances} appliances) + upkeep {bill.Upkeep} (worth {value}) "
                 + $"+ restocking {bill.Restocking} ({ingredients} ingredient sources, {plates} disposable plates) + licences {bill.Licences} + dirty floors {bill.DirtyFloors} ({messes} messes) + trash {bill.TrashLeft} ({trash} items) + staff wages {bill.Wages} ({players} player(s)). "
                 + $"Loan payment {loanPayment} ({TycoonCompany.Outstanding} still owed). Cash {before} -> {money.Amount}. Nights in debt: {economy.NightsInDebt}. Walkouts today: {walkouts}.");
         }

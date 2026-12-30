@@ -54,6 +54,16 @@ namespace PlateUpTycoon.Systems
                 changed = true;
                 Mod.LogInfo($"Reputation: now a running total ({before:0.00} at {stars} star(s) becomes {rep.Reputation:0.00}).");
             }
+            bool stand = TycoonNewRestaurant.IsCoffeeStand(EntityManager);
+            TycoonNetData.Set("csp", stand ? "1" : "0");
+            if (stand && !HasSingleton<STycoonStandPace>())
+            {
+                float before = rep.Reputation;
+                rep.Reputation = TycoonReputation.ToStandPace(before);
+                Set(new STycoonStandPace { Version = 1 });
+                changed = true;
+                Mod.LogInfo($"Reputation: the coffee stand's slower stars from 3 on ({before:0.00} becomes {rep.Reputation:0.00}).");
+            }
             bool practice = HasSingleton<SPracticeMode>();
 
             if (HasSingleton<SIsDayFirstUpdate>() && !practice)

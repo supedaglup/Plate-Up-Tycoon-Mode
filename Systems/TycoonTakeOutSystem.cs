@@ -77,6 +77,7 @@ namespace PlateUpTycoon.Systems
                 EntityManager em = __instance.EntityManager;
                 bool takeOut;
                 using (EntityQuery takeOutQuery = em.CreateEntityQuery(typeof(STycoonTakeOutOn))) takeOut = !takeOutQuery.IsEmpty;
+                float cut = TycoonReputation.CoffeeStandPace ? TycoonEconomy.STAND_TAKEOUT_PRICE_FACTOR : TycoonEconomy.TAKEOUT_PRICE_FACTOR;
                 using EntityQuery groups = em.CreateEntityQuery(typeof(CCustomerGroup), typeof(CCustomerSettings));
                 if (groups.IsEmpty) return;
                 using NativeArray<Entity> entities = groups.ToEntityArray(Allocator.Temp);
@@ -94,7 +95,7 @@ namespace PlateUpTycoon.Systems
                             ? TycoonEconomy.FAST_CASUAL_COUNTER_HOLD
                             : UnityEngine.Mathf.Min(settings.Patience.Eating, TycoonEconomy.TAKEOUT_EATING_SECONDS);
                         settings.Patience.Thinking = UnityEngine.Mathf.Min(settings.Patience.Thinking, TycoonEconomy.TAKEOUT_THINKING_SECONDS);
-                        settings.Ordering.PriceModifier *= TycoonEconomy.TAKEOUT_PRICE_FACTOR;
+                        settings.Ordering.PriceModifier *= fastCasual ? TycoonEconomy.FAST_CASUAL_PRICE_FACTOR : cut;
                         settings.Ordering.PreventMess = true;
                     }
                     em.SetComponentData(entities[i], settings);
@@ -110,6 +111,13 @@ namespace PlateUpTycoon.Systems
     /// <summary>Helpers for recognising the Ordering Counter.</summary>
     public static class TycoonTakeOutCounterSystem
     {
+        internal static bool PaysTakeOutPrice(EntityManager em, Entity group)
+        {
+            if (em.HasComponent<CTycoonParty>(group) && em.GetComponentData<CTycoonParty>(group).FastCasual) return false;
+            using (EntityQuery takeOutQuery = em.CreateEntityQuery(typeof(STycoonTakeOutOn))) if (takeOutQuery.IsEmpty) return false;
+            return em.HasComponent<CAssignedTable>(group) && IsOrderingCounterSet(em, em.GetComponentData<CAssignedTable>(group).Table);
+        }
+
         internal static bool IsOrderingCounterSet(EntityManager em, Entity tableSet)
         {
             if (tableSet == Entity.Null || !em.Exists(tableSet)) return false;

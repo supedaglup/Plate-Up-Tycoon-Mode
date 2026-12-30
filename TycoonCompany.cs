@@ -23,6 +23,7 @@ namespace PlateUpTycoon
         private static bool _hasPersonalLoans;
         public static bool MetBanker;
         public static bool BankTutorialSeen;
+        public static bool StandTwoStars, StandTalkSeen;
         public static bool MetChef;
         public static bool ChefTutorialSeen;
         public static bool MetDealer;
@@ -84,6 +85,7 @@ namespace PlateUpTycoon
             Outstanding = DailyPayment = GraceNights = TotalBorrowed = LoansTaken = PersonalLoans = 0;
             DiscountedDebt = _hasPersonalLoans = false;
             DayOpen = false; DayStartCash = 0;
+            StandTwoStars = StandTalkSeen = false;
             MetBanker = BankTutorialSeen = MetChef = ChefTutorialSeen = MetDealer = CardTutorialSeen = MetWhiskers = DiscountTutorialSeen = false;
             GuideSeen = 0;
             ActiveSlot = 0;
@@ -163,6 +165,8 @@ namespace PlateUpTycoon
                         case "DiscountedDebt": DiscountedDebt = n != 0; break;
                         case "MetBanker": MetBanker = n != 0; break;
                         case "BankTutorialSeen": BankTutorialSeen = n != 0; break;
+                        case "StandTwoStars": StandTwoStars = n != 0; break;
+                        case "StandTalkSeen": StandTalkSeen = n != 0; break;
                         case "MetChef": MetChef = n != 0; break;
                         case "ChefTutorialSeen": ChefTutorialSeen = n != 0; break;
                         case "MetDealer": MetDealer = n != 0; break;
@@ -236,6 +240,7 @@ namespace PlateUpTycoon
                     "DayOpen=" + (DayOpen ? 1 : 0), "DayStartCash=" + DayStartCash,
                     "TotalBorrowed=" + TotalBorrowed, "LoansTaken=" + LoansTaken, "PersonalLoans=" + PersonalLoans, "DiscountedDebt=" + (DiscountedDebt ? 1 : 0),
                     "MetBanker=" + (MetBanker ? 1 : 0), "BankTutorialSeen=" + (BankTutorialSeen ? 1 : 0),
+                    "StandTwoStars=" + (StandTwoStars ? 1 : 0), "StandTalkSeen=" + (StandTalkSeen ? 1 : 0),
                     "MetChef=" + (MetChef ? 1 : 0), "ChefTutorialSeen=" + (ChefTutorialSeen ? 1 : 0),
                     "MetDealer=" + (MetDealer ? 1 : 0), "CardTutorialSeen=" + (CardTutorialSeen ? 1 : 0), "GuideSeen=" + GuideSeen, "RecentProfits=" + string.Join(",", RecentProfits),
                     "MetWhiskers=" + (MetWhiskers ? 1 : 0), "DiscountTutorialSeen=" + (DiscountTutorialSeen ? 1 : 0),

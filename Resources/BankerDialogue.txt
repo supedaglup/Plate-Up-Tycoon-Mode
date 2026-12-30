@@ -23,6 +23,8 @@
 #  [no-credit]    when the bank can't lend anything right now
 #  [grace]        on the page where a new loan's or lease's plan is picked: no payment for the first {days}
 #                 closings ({days} = TycoonBank.GRACE_DAYS), so the money can go into the restaurant first
+#  [stand-two-stars] once, the first time the company talks to the banker after its coffee stand reached 2 stars:
+#                 the stand's stars come much slower from now on, so it is time to buy a bigger restaurant (one picked)
 #  [first-loan]   added after "I can lend you N." while the company has never borrowed: its first loan or lease
 #                 comes at half the usual interest (TycoonBank.FIRST_LOAN_RATE_FACTOR)
 #
@@ -63,6 +65,9 @@ Bring a blueprint to my desk to buy it outright, or lease it and pay it off like
 Then put the blueprint on the drawing board in the office, with a main recipe from Smokey on the pedestal beside it, and head out through the loading bay. Use the restaurant selector in HQ to pick which restaurant the loading bay takes you to.
 Finally: If you end two nights in a row in debt, your restaurant goes BANKRUPT. Poof! Gone! Like a red dot on a wall! So borrow wisely, okay?
 
+[stand-two-stars]
+Two stars for a coffee stand! Splendid. A word of warning, though: a stand that small only gets so famous. Every star from here takes far longer. If you want the big leagues, pick a blueprint from behind me and buy a proper restaurant.
+Two stars! I licked my own paw in celebration. But a coffee stand can only grow so far: the next stars will come slower and slower there. Bring me one of the blueprints behind me, and I'll set you up with a real restaurant.
 [greeting]
 ...Oh. Hello. I was just staring at the ghost of inflation on the ceiling. It is gone for now. What do you need?
 Welcome back to the Bank of Purrsia. Please wipe your paws. I just licked the floor clean. Wait, no, that's disgusting. The janitor did it.

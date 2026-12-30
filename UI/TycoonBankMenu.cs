@@ -180,6 +180,12 @@ namespace PlateUpTycoon.UI
                     TycoonCompany.MetBanker = true;
                     TycoonCompany.Save();
                 }
+                if (_greeting == null && TycoonCompany.StandTwoStars && !TycoonCompany.StandTalkSeen && TycoonBankerDialogue.All("stand-two-stars").Count > 0)
+                {
+                    _greeting = TycoonBankerDialogue.Say("stand-two-stars");
+                    TycoonCompany.StandTalkSeen = true;
+                    TycoonCompany.Save();
+                }
                 if (_greeting == null)
                     _greeting = Standing.HasLoan ? TycoonBankerDialogue.Say("greeting", "in-debt")
                         : Standing.Offer <= 0 ? TycoonBankerDialogue.Say("no-credit")

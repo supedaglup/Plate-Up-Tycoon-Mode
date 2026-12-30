@@ -32,6 +32,12 @@ namespace PlateUpTycoon.Components
         public int Version;
     }
 
+    /// <summary>Singleton: the coffee stand's reputation is on its own, slower star totals.</summary>
+    public struct STycoonStandPace : IComponentData, IModComponent
+    {
+        public int Version;
+    }
+
     /// <summary>Tag from older saves: the appliance's theme points were emptied.</summary>
     public struct CTycoonNoThemePoints : IComponentData, IModComponent { }
 

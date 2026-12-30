@@ -36,6 +36,7 @@ namespace PlateUpTycoon.Patches
 
         public const float EXTRA_INGREDIENT_SHARE = 0.2f;
         private static int _extrasLogged;
+        private static int _coffeeLogged;
 
         private static int ExtrasIn(EntityManager em, CItem ordered)
         {
@@ -130,6 +131,8 @@ namespace PlateUpTycoon.Patches
                 float pricingFactor = TycoonDishPricing.ReputationFactorNow;
                 if (gain > 0f && pricingFactor != 1f) { float change = gain * (pricingFactor - 1f); gain += change; TycoonReputationReport.PricingChange += change; }
                 float plateLoss = 0f;
+                bool seatedGuest = em.HasComponent<CTycoonParty>(group) && em.GetComponentData<CTycoonParty>(group).FastCasual;
+                if (seatedGuest && gain > 0f) { float change = gain * (TycoonReputation.FAST_CASUAL_REPUTATION - 1f); gain += change; TycoonReputationReport.FastCasualChange += change; }
                 if (Systems.TakeOutPlateServe.Current && gain > 0f) { plateLoss = gain * (TycoonReputation.TAKEOUT_PLATE_REPUTATION - 1f); gain += plateLoss; }
                 TycoonReputationReport.Customers = TycoonReputation.CustomersToday;
                 TycoonReputationReport.ServesPerCustomer = TycoonReputation.ServesPerCustomer;
@@ -163,6 +166,19 @@ namespace PlateUpTycoon.Patches
                 }
 
                 int payment = em.HasComponent<CGroupReward>(group) ? em.GetComponentData<CGroupReward>(group).Amount - __state : 0;
+                if (payment > 0 && TycoonReputation.CoffeeStandPace && IsCoffeeFamily(credit_dish) && em.HasComponent<CGroupReward>(group)
+                    && Systems.TycoonTakeOutCounterSystem.PaysTakeOutPrice(em, group))
+                {
+                    int back = Mathf.RoundToInt(payment * (1f / TycoonEconomy.STAND_TAKEOUT_PRICE_FACTOR - 1f));
+                    if (back > 0)
+                    {
+                        CGroupReward boosted = em.GetComponentData<CGroupReward>(group);
+                        boosted.Amount += back;
+                        em.SetComponentData(group, boosted);
+                        payment += back;
+                        if (_coffeeLogged++ < 3) Mod.LogInfo($"Pay: coffee at the coffee stand's counter at full price (+{back}).");
+                    }
+                }
                 if (COFFEE_BONUS > 0 && payment > 0 && em.HasComponent<CGroupReward>(group) && IsCoffeeFamily(credit_dish))
                 {
                     CGroupReward boosted = em.GetComponentData<CGroupReward>(group);

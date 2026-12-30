@@ -13,6 +13,7 @@ namespace PlateUpTycoon
         public static int Serves;
         public static float SumBase, SumPatience, SumMess, SumCards, SumMarketing, SumLuxury, SumFactor;
         public static float ServeGains, ServeLosses, PlateLoss, PricingChange;
+        public static float FastCasualChange;
         public static int Walkouts, People;
         public static float WalkoutLoss;
         public static float Customers, ServesPerCustomer, Factor;
@@ -28,7 +29,7 @@ namespace PlateUpTycoon
         {
             Day = day;
             Serves = 0; SumBase = SumPatience = SumMess = SumCards = SumMarketing = SumLuxury = SumFactor = 0f;
-            ServeGains = ServeLosses = PlateLoss = PricingChange = 0f;
+            ServeGains = ServeLosses = PlateLoss = PricingChange = FastCasualChange = 0f;
             Walkouts = 0; WalkoutLoss = 0f; People = 0;
             Gains.Clear(); Losses.Clear();
             DecayText = ""; DecayAmount = 0f;
@@ -72,7 +73,7 @@ namespace PlateUpTycoon
                     sb.AppendLine($" = {N(perServe)}.");
                     sb.AppendLine($"Crowd: {Customers:0.#} customers x {ServesPerCustomer:0.00} items each = {Customers * ServesPerCustomer:0.#} serves, so each serve counts x{SumFactor / n:0.00} (24 / serves).");
                     sb.AppendLine($"{TycoonKitchenLoad.Text(TycoonKitchenLoad.Load)} ({TycoonKitchenLoad.Dishes} dishes, automation -{TycoonKitchenLoad.Automation:0.#}, {TycoonKitchenLoad.Players} player(s)).");
-                    sb.AppendLine($"Serving: {N(ServeGains)}{(PlateLoss < -0.05f ? $" (Disposable Plates {N(PlateLoss)})" : "")}{(Mathf.Abs(PricingChange) > 0.05f ? $" (Dish Pricing {N(PricingChange)})" : "")}");
+                    sb.AppendLine($"Serving: {N(ServeGains)}{(PlateLoss < -0.05f ? $" (Disposable Plates {N(PlateLoss)})" : "")}{(Mathf.Abs(PricingChange) > 0.05f ? $" (Dish Pricing {N(PricingChange)})" : "")}{(FastCasualChange < -0.05f ? $" (Fast Casual {N(FastCasualChange)})" : "")}");
                 }
                 else sb.AppendLine($"Day {Day}: nothing was served.");
                 foreach ((string label, float amount) in Gains) sb.AppendLine($"{label}: {N(amount)}");

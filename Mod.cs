@@ -10,8 +10,8 @@ namespace PlateUpTycoon
     {
         public const string MOD_GUID = "com.lucas.plateuptycoon";
         public const string MOD_NAME = "Tycoon Mode";
-        public const string MOD_VERSION = "0.3.3";
-        public const string BUILD = "2026-12-27 ij (version 0.3.3)";
+        public const string MOD_VERSION = "0.3.4";
+        public const string BUILD = "2026-12-29 il (version 0.3.4: Fast Casual just below sit-down, fewer customers lost)";
         public const string MOD_AUTHOR = "supedaglup";
         public const string MOD_GAMEVERSION = ">=1.1.9";
 

@@ -20,6 +20,8 @@ namespace PlateUpTycoon
         public const float TAKEOUT_EATING_SECONDS = 0.5f;
         public const float TAKEOUT_THINKING_SECONDS = 0.5f;
         public const float TAKEOUT_PRICE_FACTOR = 0.7f;
+        public const float STAND_TAKEOUT_PRICE_FACTOR = 0.85f;
+        public const int GRAND_OPENING_NIGHTS = 3;
         public const float DISH_PRICE_MULTIPLIER = 1.5f;
         public const float TAKEOUT_EXTRA_CUSTOMERS = 0.5f;
 
@@ -33,6 +35,8 @@ namespace PlateUpTycoon
         public static float CrowdFactor(int players) => players > 1 ? CROWD_MULTIPLAYER : CROWD_SOLO;
 
         public const int FAST_CASUAL_STAR = 3;
+        public const float FAST_CASUAL_PRICE_FACTOR = 0.9f;
+        public const float FAST_CASUAL_CUSTOMER_CUT = 0.05f;
         public const float FAST_CASUAL_SHARE = 0.5f;
         public const float FAST_CASUAL_COUNTER_HOLD = 9999f;
         public const float FAST_CASUAL_DEFAULT_EATING = 10f;
@@ -78,9 +82,11 @@ namespace PlateUpTycoon
             return Mathf.CeilToInt(each * (players - 1));
         }
 
-        public static Bill CalculateBill(int stars, int interiorTiles, int appliances, int applianceValue, int ingredientSources, int takings, int messes, int trash, int players = 1, float reputation = 0f, int disposablePlates = 0)
+        public static Bill CalculateBill(int stars, int interiorTiles, int appliances, int applianceValue, int ingredientSources, int takings, int messes, int trash, int players = 1, float reputation = 0f, int disposablePlates = 0,
+            bool coffeeStand = false, bool grandOpening = false)
         {
-            float m = CostMultiplier(stars);
+            float m = coffeeStand ? CostMultiplier(MIN_STARS) : CostMultiplier(stars);
+            if (grandOpening) { appliances = 0; disposablePlates = 0; }
             float rep = Mathf.Max(0f, reputation);
             return new Bill
             {
@@ -90,7 +96,7 @@ namespace PlateUpTycoon
                 Restocking = Mathf.CeilToInt(Mathf.Max(0, takings) * TycoonIngredientQuality.RestockRate + ingredientSources * SPOILAGE_PER_INGREDIENT
                     + TycoonIngredientQuality.DailyFee
                     + Mathf.Max(0, disposablePlates) * DISPOSABLE_PLATE_COST * m),
-                Licences = Mathf.CeilToInt(LICENCES * m),
+                Licences = grandOpening ? 0 : Mathf.CeilToInt(LICENCES * m),
                 DirtyFloors = Mathf.CeilToInt(messes * (CLEANING_PER_MESS + CLEANING_MESS_PER_REPUTATION * rep) * m),
                 TrashLeft = Mathf.CeilToInt(trash * (CLEANING_PER_TRASH + CLEANING_TRASH_PER_REPUTATION * rep) * m),
                 Wages = Wages(stars, players, takings),

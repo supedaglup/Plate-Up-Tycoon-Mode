@@ -68,6 +68,7 @@ namespace PlateUpTycoon
         public const float WALKOUT_PENALTY = 15f;
         public const float FAST_CASUAL_WALKOUT_PENALTY = 6f;
         public const float TAKEOUT_PLATE_REPUTATION = 0.5f;
+        public const float FAST_CASUAL_REPUTATION = 0.9f;
 
         public const float FIRST_STAR_THRESHOLD = 300f;
         public const float THRESHOLD_GROWTH = 2f;
@@ -184,7 +185,21 @@ namespace PlateUpTycoon
         public const float RISK_SHARE = 0.25f;
         public const float FLOOR = -100f;
 
-        public static float TotalFor(int stars) => TOTAL_FOR_STAR[TycoonEconomy.ClampStars(stars)];
+        public static float TotalFor(int stars) => (CoffeeStandPace ? STAND_TOTAL_FOR_STAR : TOTAL_FOR_STAR)[TycoonEconomy.ClampStars(stars)];
+
+        public static readonly float[] STAND_TOTAL_FOR_STAR = { 0f, 100f, 1000f, 4800f, 16050f, 52850f };
+
+        public static bool CoffeeStandPace => TycoonNetData.Get("csp") == "1";
+
+        public static float ToStandPace(float reputation)
+        {
+            if (reputation <= 0f) return reputation;
+            float[] from = TOTAL_FOR_STAR, to = STAND_TOTAL_FOR_STAR;
+            for (int i = 0; i + 1 < from.Length; i++)
+                if (reputation < from[i + 1])
+                    return to[i] + (reputation - from[i]) / (from[i + 1] - from[i]) * (to[i + 1] - to[i]);
+            return to[to.Length - 1] + (reputation - from[from.Length - 1]);
+        }
 
         public static float PromoteScore(int stars) =>
             stars >= TycoonEconomy.MAX_STARS ? 0f : TotalFor(stars + 1);

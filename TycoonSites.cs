@@ -207,6 +207,8 @@ namespace PlateUpTycoon
             return origin;
         }
 
+        public static bool IsCoffeeStand(EntityManager em) => !Peek(em).FromBlueprint;
+
         public static STycoonRestaurantOrigin Peek(EntityManager em)
         {
             using EntityQuery q = em.CreateEntityQuery(typeof(STycoonRestaurantOrigin));

@@ -51,7 +51,7 @@ namespace PlateUpTycoon.Systems
         protected override void OnUpdate()
         {
             var wanted = new Dictionary<int, float>();
-            if (HasSingleton<STycoonFastCasualOn>() && Mod.FastCasualCard != null) wanted[Mod.FastCasualCard.ID] = -SMALL;
+            if (HasSingleton<STycoonFastCasualOn>() && Mod.FastCasualCard != null) wanted[Mod.FastCasualCard.ID] = -TycoonEconomy.FAST_CASUAL_CUSTOMER_CUT;
             using (NativeArray<Entity> entities = _cards.ToEntityArray(Allocator.Temp))
                 for (int i = 0; i < entities.Length; i++)
                 {
