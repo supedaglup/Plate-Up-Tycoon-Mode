@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tycoon Mode – a restaurant empire mod for PlateUp!</title>
+  <meta name="description" content="Tycoon Mode turns PlateUp! into one long restaurant business: earn stars through reputation, borrow from the bank, buy new sites and grow a company.">
+  <meta property="og:title" content="Tycoon Mode for PlateUp!">
+  <meta property="og:description" content="Turn PlateUp! into one long restaurant business. Earn your stars, run the books, build an empire.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e8553b'/%3E%3Cpath d='M32 14l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z' fill='%23fff3dc'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="Tycoon Mode, back to the top">
+        <span class="brand-badge" aria-hidden="true">★</span>
+        <span>Tycoon Mode</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#changes">What changes</a>
+        <a href="#hq">HQ</a>
+        <a href="#restaurant">Your restaurant</a>
+        <a href="#stars">Stars</a>
+        <a href="#install">Install</a>
+      </nav>
+      <a class="btn btn-small" href="https://github.com/supedaglup/Plate-Up-Tycoon-Mode/releases/latest">Download</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <p class="eyebrow">A mod for PlateUp!</p>
+          <h1>From coffee stand to <span class="accent">five-star empire</span>.</h1>
+          <p class="lead">Tycoon Mode turns PlateUp! into one long restaurant business. Earn your stars through
+            reputation, pay the bills every night, borrow from the bank, buy new sites and grow a company that lasts
+            far beyond a single run.</p>
+          <div class="hero-actions">
+            <a class="btn" id="download" href="https://github.com/supedaglup/Plate-Up-Tycoon-Mode/releases/latest">
+              Download <span id="version">the latest version</span>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/supedaglup/Plate-Up-Tycoon-Mode">View on GitHub</a>
+          </div>
+          <p class="fineprint">Free and open source. Uses its own save files: your regular PlateUp! saves are never touched.</p>
+        </div>
+        <figure class="shot shot-hero">
+          <img src="assets/img/hero.png" alt="A busy Tycoon Mode restaurant during service">
+        </figure>
+        <div class="hero-card" aria-hidden="true">
+          <div class="ticket">
+            <div class="ticket-head">Tonight's ledger</div>
+            <div class="ticket-row"><span>Takings</span><span class="plus">+ coins</span></div>
+            <div class="ticket-row"><span>Utilities</span><span class="minus">– coins</span></div>
+            <div class="ticket-row"><span>Restocking</span><span class="minus">– coins</span></div>
+            <div class="ticket-row"><span>Reputation</span><span class="plus">+ ★</span></div>
+            <div class="ticket-foot">The critic is on the way…</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- What changes -->
+    <section class="section" id="changes">
+      <div class="wrap">
+        <h2>What changes</h2>
+        <p class="section-lead">Everything you love about the kitchen stays. What changes is everything around it.</p>
+        <div class="cards">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">★</div>
+            <h3>Stars, not days</h3>
+            <p>How busy and demanding your restaurant is follows its star rating, from 0 to 5. Reach a star's
+              reputation and a food critic comes to award it. Let it slip, and a critic can take it away.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">¢</div>
+            <h3>One company wallet</h3>
+            <p>The till is your company's wallet, shared by every restaurant you own. Each night you pay utilities,
+              upkeep, restocking, cleaning and wages. End two nights in a row in debt and you go bankrupt.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">♥</div>
+            <h3>Reputation is everything</h3>
+            <p>Every serve earns reputation for speed, cleanliness, the cards you run and how good the restaurant
+              looks. Some fades every night, so you can never stop improving.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">⌂</div>
+            <h3>No free picks</h3>
+            <p>Appliances come from the Purchasing Desk, recipes and customer cards from the shops at HQ.
+              You choose what to buy, and you pay for it.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HQ -->
+    <section class="section section-warm" id="hq">
+      <div class="wrap">
+        <h2>Meet the HQ</h2>
+        <p class="section-lead">Your company's headquarters, run by four cats with very strong opinions about money.</p>
+        <div class="cast">
+          <article class="npc">
+            <figure class="shot"><img src="assets/img/bank.png" alt="Mr. Meowser at the bank"></figure>
+            <div class="npc-body">
+              <h3>Mr. Meowser <span class="role">The Bank</span></h3>
+              <p>Loans with a repayment plan you choose, and the first nights are payment-free. Behind his desk are
+                the blueprints for new restaurant sites to buy outright or lease.</p>
+            </div>
+          </article>
+          <article class="npc">
+            <figure class="shot"><img src="assets/img/recipes.png" alt="Smokey's recipe shop"></figure>
+            <div class="npc-body">
+              <h3>Smokey <span class="role">Recipe Shop</span></h3>
+              <p>Main dishes, starters, sides and desserts for your menu. Every new restaurant opens with a main
+                recipe from Smokey.</p>
+            </div>
+          </article>
+          <article class="npc">
+            <figure class="shot"><img src="assets/img/cards.png" alt="Chubs's Card Market"></figure>
+            <div class="npc-body">
+              <h3>Chubs <span class="role">Card Market</span></h3>
+              <p>Customer cards and themes laid out on pedestals. Stand next to one to read it, then decide whether
+                it's worth the coins.</p>
+            </div>
+          </article>
+          <article class="npc">
+            <figure class="shot"><img src="assets/img/whiskers.png" alt="Whiskers's discount shop in the garage"></figure>
+            <div class="npc-body">
+              <h3>Whiskers <span class="role">Discount Shop</span></h3>
+              <p>A little shop at the top of the garage with appliances at a bargain. What's on offer changes, and she
+                keeps an eye on what your recipes still need.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Restaurant -->
+    <section class="section" id="restaurant">
+      <div class="wrap">
+        <h2>Running your restaurant</h2>
+        <p class="section-lead">New desks, new rules and a lot more to think about between services.</p>
+
+        <div class="feature">
+          <figure class="shot"><img src="assets/img/purchasing.png" alt="The Purchasing Desk menu"></figure>
+          <div class="feature-text">
+            <h3>The Purchasing Desk</h3>
+            <p>Order appliances, ingredients, furniture, wallpaper and flooring from one catalogue, sorted by recipe.
+              Orders arrive the next day, so plan ahead.</p>
+          </div>
+        </div>
+
+        <div class="feature feature-flip">
+          <figure class="shot"><img src="assets/img/management.png" alt="The Management Desk"></figure>
+          <div class="feature-text">
+            <h3>The Management Desk</h3>
+            <p>Switch your cards on and off, and as you earn stars, set your prices, ingredient quality, opening
+              and closing times, marketing campaigns and contracts.</p>
+          </div>
+        </div>
+
+        <div class="feature">
+          <figure class="shot"><img src="assets/img/takeout.png" alt="Customers queueing at the Ordering Counter"></figure>
+          <div class="feature-text">
+            <h3>Take-Out and Fast Casual</h3>
+            <p>Start as a take-out spot where customers order at the counter and leave with their food. Later, let
+              some of them sit down and eat for bigger tips, if you have the tables and the time to clean them.</p>
+          </div>
+        </div>
+
+        <div class="feature feature-flip">
+          <figure class="shot"><img src="assets/img/report.png" alt="The Reputation Report after a day"></figure>
+          <div class="feature-text">
+            <h3>Recipe Mastery and the Reputation Report</h3>
+            <p>Serving a recipe levels it up and unlocks its add-ons. After every day, the Reputation Report shows
+              exactly where your reputation came from and where it went.</p>
+          </div>
+        </div>
+
+        <div class="feature">
+          <figure class="shot"><img src="assets/img/decor.png" alt="A decorated dining room"></figure>
+          <div class="feature-text">
+            <h3>Ambience</h3>
+            <p>Furniture, wallpaper and flooring your customers can see raise the reputation every serve earns.
+              The more stars you have, the more your customers expect.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stars -->
+    <section class="section section-dark" id="stars">
+      <div class="wrap">
+        <h2>Every star unlocks something</h2>
+        <p class="section-lead">Climb from a humble start to the top of the town.</p>
+        <ol class="ladder">
+          <li><span class="stars" aria-label="1 star">★</span>
+            <div><h3>Upgraded Appliances and Dish Pricing</h3><p>Better appliances at the Purchasing Desk, and your own menu prices.</p></div></li>
+          <li><span class="stars" aria-label="2 stars">★★</span>
+            <div><h3>Wallpaper, Flooring and Ingredient Quality</h3><p>Decorate your rooms, and choose from Budget to Gourmet ingredients.</p></div></li>
+          <li><span class="stars" aria-label="3 stars">★★★</span>
+            <div><h3>Business Hours, Themes, Marketing and Fast Casual</h3><p>Time to get ready and clean up, restaurant themes, campaigns and sit-down guests.</p></div></li>
+          <li><span class="stars" aria-label="4 stars">★★★★</span>
+            <div><h3>Contracts</h3><p>Book special groups for a big reward, if you can serve every one of them.</p></div></li>
+          <li><span class="stars" aria-label="5 stars">★★★★★</span>
+            <div><h3>Five-Star Menu Prices and Luxury Contracts</h3><p>The top rating, and the guests who come with it.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Install -->
+    <section class="section" id="install">
+      <div class="wrap install-grid">
+        <div>
+          <h2>Install</h2>
+          <p class="section-lead">PlateUp! on Steam (Windows) and two free Workshop mods.</p>
+          <ol class="steps">
+            <li>Subscribe to <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2898069883">KitchenLib</a>
+              and <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2898033283">Harmony</a> on the Steam
+              Workshop, start PlateUp! once so they download, then close the game.</li>
+            <li>Download the latest zip from the
+              <a href="https://github.com/supedaglup/Plate-Up-Tycoon-Mode/releases/latest">Releases page</a>.</li>
+            <li>In Steam, right-click PlateUp! → <b>Manage</b> → <b>Browse local files</b>, then open the
+              <b>PlateUp</b> folder and the <b>Mods</b> folder inside it (create it if it isn't there).</li>
+            <li>Copy the <b>PlateUpTycoon</b> folder from the zip into <b>Mods</b>.</li>
+            <li>Start PlateUp!. The title screen now has a <b>Play Tycoon</b> button.</li>
+          </ol>
+        </div>
+        <aside class="notes">
+          <div class="note">
+            <h3>Updating</h3>
+            <p>Close the game and replace the PlateUpTycoon folder with the one from the new zip.</p>
+          </div>
+          <div class="note">
+            <h3>Multiplayer</h3>
+            <p>Every player needs the mod, on the same version.</p>
+          </div>
+          <div class="note">
+            <h3>Found a bug?</h3>
+            <p>Open an <a href="https://github.com/supedaglup/Plate-Up-Tycoon-Mode/issues">issue</a> with a short
+              description, a screenshot and <code>TycoonLog.txt</code> from
+              <code>%USERPROFILE%\AppData\LocalLow\It's Happening\PlateUp\</code></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p><b>Tycoon Mode</b> is a free fan-made mod, licensed under the
+        <a href="https://github.com/supedaglup/Plate-Up-Tycoon-Mode/blob/main/LICENSE">GNU GPL v3.0</a>.</p>
+      <p class="muted">Not affiliated with the makers of PlateUp!. PlateUp! and its assets belong to their owners.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Screenshots are optional: a picture that isn't there yet takes its frame with it, so the page still looks whole.
+    document.querySelectorAll('figure.shot img').forEach(function (img) {
+      function drop() {
+        var figure = img.closest('figure');
+        var holder = figure.parentElement;
+        figure.remove();
+        holder.classList.add('no-shot');
+      }
+      if (img.complete && img.naturalWidth === 0) drop();
+      else img.addEventListener('error', drop);
+    });
+
+    // The download button names the newest release and links straight to its zip when GitHub answers.
+    fetch('https://api.github.com/repos/supedaglup/Plate-Up-Tycoon-Mode/releases/latest')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (release) {
+        if (!release || !release.tag_name) return;
+        document.getElementById('version').textContent = release.tag_name;
+        var zip = (release.assets || []).find(function (a) { return /\.zip$/i.test(a.name); });
+        if (zip) document.getElementById('download').href = zip.browser_download_url;
+      })
+      .catch(function () {});
+  </script>
+</body>
+</html>
